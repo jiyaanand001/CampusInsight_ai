@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Predictor — CampusInsight AI</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="brand">
+    <div class="brand-mark"><span class="brand-icon">🎓</span></div>
+    <span class="brand-name">CampusInsight AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="/" class="nav-link ">🏠 Dashboard</a>
+    <a href="/attendance" class="nav-link active">📅 Attendance</a>
+    <a href="/dropout" class="nav-link ">⚠️ Dropout</a>
+    <a href="/placement" class="nav-link ">🎯 Placement</a>
+  </div>
+</nav>
+
+
+<div class="page-hero">
+  <a href="/" class="back-link">← Back to Dashboard</a>
+  <div class="ph-badge ph-badge-cyan">📅 Regression Model · GBR</div>
+  <h1 class="ph-title">Attendance Predictor</h1>
+  <p class="ph-subtitle">Forecast expected attendance percentage from 10 behavioural and academic signals</p>
+</div>
+
+<div class="predict-layout">
+
+  <!-- FORM -->
+  <div class="form-panel">
+    <div class="panel-title">STUDENT INPUT PARAMETERS</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label class="field-label">Study Hours / Day</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="study_hours" min="1" max="12" step="0.5" value="5">
+          <span class="range-val">5</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Assignments Completed (%)</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="assignments" min="0" max="100" value="80">
+          <span class="range-val">80</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Previous CGPA</label>
+        <input type="number" class="field-input" id="prev_cgpa" min="1" max="10" step="0.1" value="7.0">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Mental Health Score (1–10)</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="mental_health" min="1" max="10" value="7">
+          <span class="range-val">7</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Extracurricular Activities</label>
+        <select class="field-select" id="extracurricular">
+          <option value="1">Yes — Active</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Library Visits / Month</label>
+        <input type="number" class="field-input" id="library" min="0" max="30" value="5">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Part-time Job</label>
+        <select class="field-select" id="part_time">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Distance from College (km)</label>
+        <input type="number" class="field-input" id="distance" min="0" max="100" value="10">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Family Income (₹ / year)</label>
+        <input type="number" class="field-input" id="income" min="100000" max="2000000" step="10000" value="600000">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Current Semester</label>
+        <select class="field-select" id="semester">
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+          <option value="3">Semester 3</option>
+          <option value="4" selected>Semester 4</option>
+          <option value="5">Semester 5</option>
+          <option value="6">Semester 6</option>
+          <option value="7">Semester 7</option>
+          <option value="8">Semester 8</option>
+        </select>
+      </div>
+
+      <div class="field span-2">
+        <button class="btn btn-primary btn-full" id="predict-btn" onclick="runAttendance()">
+          🔮 Predict Attendance
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-panel">
+    <div class="result-empty" id="result-empty">
+      <div class="result-empty-icon">📅</div>
+      <div class="result-empty-title">Awaiting Inputs</div>
+      <p class="result-empty-text">Fill in the student parameters and click Predict to see the forecast.</p>
+    </div>
+
+    <div class="result-content" id="result-content">
+      <div class="result-headline">
+        <div class="rh-number" id="rh-number" style="color:var(--cyan)">—</div>
+        <div class="rh-label">Predicted Attendance</div>
+        <span class="rh-badge" id="rh-badge">—</span>
+      </div>
+
+      <div class="recs-section">
+        <div class="recs-title">RECOMMENDATIONS</div>
+        <div id="rec-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<footer>
+  <span class="footer-brand">CampusInsight AI</span>
+  <span class="footer-text">Powered by Flask + Scikit-learn · 3 ML Models Active</span>
+</footer>
+
+<script src="/static/js/script.js"></script>
+<script>
+async function runAttendance() {
+  const btn = document.getElementById('predict-btn');
+  const payload = {
+    study_hours_per_day:      parseFloat(document.getElementById('study_hours').value),
+    assignments_completed:    parseFloat(document.getElementById('assignments').value),
+    previous_cgpa:            parseFloat(document.getElementById('prev_cgpa').value),
+    mental_health_score:      parseFloat(document.getElementById('mental_health').value),
+    extracurricular:          parseInt(document.getElementById('extracurricular').value),
+    library_visits_per_month: parseFloat(document.getElementById('library').value),
+    part_time_job:            parseInt(document.getElementById('part_time').value),
+    distance_from_college:    parseFloat(document.getElementById('distance').value),
+    family_income:            parseFloat(document.getElementById('income').value),
+    semester:                 parseInt(document.getElementById('semester').value),
+  };
+  await doPrediction('/predict/attendance', payload, handleAttResult, btn);
+}
+
+function handleAttResult(data) {
+  showResult();
+  const numEl = document.getElementById('rh-number');
+  animCount(numEl, 0, data.predicted_attendance, 900, '%');
+
+  const badge = document.getElementById('rh-badge');
+  badge.textContent = data.status;
+  const cls = {
+    'Excellent': 'badge-good',
+    'Good':      'badge-medium',
+    'Average':   'badge-warning',
+    'Poor':      'badge-danger'
+  }[data.status] || 'badge-warning';
+  badge.className = 'rh-badge ' + cls;
+
+  document.getElementById('rec-list').innerHTML =
+    buildRecs(data.recommendations, 'var(--cyan)');
+}
+</script>
+</body>
+</html>

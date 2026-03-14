@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Predictor — CampusInsight AI</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="brand">
+    <div class="brand-mark"><span class="brand-icon">🎓</span></div>
+    <span class="brand-name">CampusInsight AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="/" class="nav-link ">🏠 Dashboard</a>
+    <a href="/attendance" class="nav-link ">📅 Attendance</a>
+    <a href="/dropout" class="nav-link ">⚠️ Dropout</a>
+    <a href="/placement" class="nav-link active">🎯 Placement</a>
+  </div>
+</nav>
+
+
+<div class="page-hero">
+  <a href="/" class="back-link">← Back to Dashboard</a>
+  <div class="ph-badge ph-badge-jade">🎯 Classification · Random Forest</div>
+  <h1 class="ph-title">Placement Predictor</h1>
+  <p class="ph-subtitle">Predict campus recruitment likelihood and placement readiness with personalised preparation tips</p>
+</div>
+
+<div class="predict-layout">
+
+  <!-- FORM -->
+  <div class="form-panel">
+    <div class="panel-title">STUDENT ACADEMIC PROFILE</div>
+    <div class="form-grid">
+
+      <div class="field">
+        <label class="field-label">Current CGPA</label>
+        <input type="number" class="field-input" id="cgpa" min="1" max="10" step="0.1" value="7.5">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Attendance (%)</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="attendance" min="0" max="100" value="80">
+          <span class="range-val">80</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Internship Completed</label>
+        <select class="field-select" id="internship">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Active Backlogs</label>
+        <input type="number" class="field-input" id="backlogs" min="0" max="10" value="0">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Extracurricular</label>
+        <select class="field-select" id="extracurricular">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Study Hours / Day</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="study_hours" min="1" max="12" step="0.5" value="5">
+          <span class="range-val">5</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Mental Health Score (1–10)</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="mental" min="1" max="10" value="7">
+          <span class="range-val">7</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Library Visits / Month</label>
+        <input type="number" class="field-input" id="library" min="0" max="30" value="5">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Assignments Completed (%)</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="assignments" min="0" max="100" value="85">
+          <span class="range-val">85</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Placement Test Score</label>
+        <div class="range-row">
+          <input type="range" class="field-range" id="placement_score" min="0" max="100" value="70">
+          <span class="range-val">70</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Department</label>
+        <select class="field-select" id="department">
+          <option value="CSE">CSE</option>
+          <option value="IT">IT</option>
+          <option value="ECE">ECE</option>
+          <option value="ME">ME</option>
+          <option value="Civil">Civil</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Current Semester</label>
+        <select class="field-select" id="semester">
+          <option value="4">Sem 4</option><option value="5">Sem 5</option>
+          <option value="6" selected>Sem 6</option><option value="7">Sem 7</option>
+          <option value="8">Sem 8</option>
+        </select>
+      </div>
+
+      <div class="field span-2">
+        <button class="btn btn-success btn-full" id="predict-btn" onclick="runPlacement()">
+          🎯 Predict Placement
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-panel">
+    <div class="result-empty" id="result-empty">
+      <div class="result-empty-icon">🎯</div>
+      <div class="result-empty-title">Awaiting Profile</div>
+      <p class="result-empty-text">Enter academic profile to predict placement likelihood and get a personalised preparation roadmap.</p>
+    </div>
+
+    <div class="result-content" id="result-content">
+      <div class="result-headline">
+        <div class="rh-number" id="rh-number" style="color:var(--jade)">—</div>
+        <div class="rh-label" id="rh-label">Placement Probability</div>
+        <span class="rh-badge" id="rh-badge">—</span>
+      </div>
+
+      <div class="prob-section" id="prob-bar"></div>
+
+      <div class="recs-section">
+        <div class="recs-title">PREPARATION TIPS</div>
+        <div id="rec-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<footer>
+  <span class="footer-brand">CampusInsight AI</span>
+  <span class="footer-text">Powered by Flask + Scikit-learn · 3 ML Models Active</span>
+</footer>
+
+<script src="/static/js/script.js"></script>
+<script>
+async function runPlacement() {
+  const btn = document.getElementById('predict-btn');
+  const payload = {
+    current_cgpa:             parseFloat(document.getElementById('cgpa').value),
+    attendance_percentage:    parseFloat(document.getElementById('attendance').value),
+    internship:               parseInt(document.getElementById('internship').value),
+    backlogs:                 parseInt(document.getElementById('backlogs').value),
+    extracurricular:          parseInt(document.getElementById('extracurricular').value),
+    study_hours_per_day:      parseFloat(document.getElementById('study_hours').value),
+    mental_health_score:      parseFloat(document.getElementById('mental').value),
+    library_visits_per_month: parseFloat(document.getElementById('library').value),
+    assignments_completed:    parseFloat(document.getElementById('assignments').value),
+    placement_score:          parseFloat(document.getElementById('placement_score').value),
+    department:               document.getElementById('department').value,
+    semester:                 parseInt(document.getElementById('semester').value),
+  };
+  await doPrediction('/predict/placement', payload, handlePlaceResult, btn);
+}
+
+function handlePlaceResult(data) {
+  showResult();
+  const pct = data.placement_probability;
+  const color = pct >= 70 ? 'var(--jade)' : pct >= 45 ? 'var(--amber)' : 'var(--rose)';
+  const numEl = document.getElementById('rh-number');
+  animCount(numEl, 0, pct, 900, '%');
+  numEl.style.color = color;
+
+  document.getElementById('rh-label').textContent =
+    data.placement_prediction === 'Yes' ? '✅ Likely to be Placed' : '❌ Placement Needs Work';
+
+  const badge = document.getElementById('rh-badge');
+  badge.textContent = data.readiness;
+  badge.className = 'rh-badge ' + (pct >= 70 ? 'badge-good' : pct >= 45 ? 'badge-medium' : 'badge-danger');
+
+  document.getElementById('prob-bar').innerHTML = `
+    <div class="recs-title" style="margin-bottom:0.5rem">PLACEMENT PROBABILITY</div>
+    <div class="prob-row">
+      <div class="prob-header">
+        <span class="prob-label" style="color:${color}">Placement Chance</span>
+        <span class="prob-pct">${pct}%</span>
+      </div>
+      <div class="prob-track" style="height:8px">
+        <div class="prob-fill" style="width:${pct}%;background:${color}"></div>
+      </div>
+    </div>`;
+
+  document.getElementById('rec-list').innerHTML =
+    buildRecs(data.tips, 'var(--jade)');
+}
+</script>
+</body>
+</html>

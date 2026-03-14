@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusInsight AI — Student Analytics Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="brand">
+    <div class="brand-mark"><span class="brand-icon">🎓</span></div>
+    <span class="brand-name">CampusInsight AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="/" class="nav-link active">🏠 Dashboard</a>
+    <a href="/attendance" class="nav-link ">📅 Attendance</a>
+    <a href="/dropout" class="nav-link ">⚠️ Dropout</a>
+    <a href="/placement" class="nav-link ">🎯 Placement</a>
+  </div>
+</nav>
+
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb-a"></div>
+  <div class="hero-orb orb-b"></div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <span class="hero-eyebrow-dot"></span>
+      AI-Powered · Real-time · 3 Models
+    </div>
+    <h1 class="display-xl hero-title">
+      Predict<br>Prevent<br><span class="accent">Empower</span>
+    </h1>
+    <p class="subtitle hero-desc">
+      Machine-learning platform for academic institutions — forecast student attendance,
+      detect dropout risk early, and predict campus placement outcomes.
+    </p>
+    <div class="hero-actions">
+      <a href="/attendance" class="btn btn-primary">🔮 Start Predicting</a>
+      <a href="#modules" class="btn btn-ghost">Explore Modules →</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-stat-card">
+      <div class="hsc-label">Avg Attendance</div>
+      <div class="hsc-value c-cyan">{{ stats.avg_attendance }}%</div>
+      <div class="hsc-sub">Across all departments</div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="hsc-label">Placement Rate</div>
+      <div class="hsc-value c-jade">{{ stats.placement_rate }}%</div>
+      <div class="hsc-sub">This academic year</div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="hsc-label">Avg CGPA</div>
+      <div class="hsc-value c-violet">{{ stats.avg_cgpa }}</div>
+      <div class="hsc-sub">Institution average</div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="hsc-label">Students Tracked</div>
+      <div class="hsc-value c-amber">{{ stats.total_students }}</div>
+      <div class="hsc-sub">Active profiles</div>
+    </div>
+  </div>
+</section>
+
+<!-- STAT STRIP -->
+<div class="stat-strip">
+  <div class="stat-strip-item">
+    <span class="ss-value">{{ stats.total_students }}</span>
+    <span class="ss-label">Total Students</span>
+  </div>
+  <div class="stat-strip-item">
+    <span class="ss-value">{{ stats.placement_rate }}%</span>
+    <span class="ss-label">Placement Rate</span>
+  </div>
+  <div class="stat-strip-item">
+    <span class="ss-value">{{ stats.avg_attendance }}%</span>
+    <span class="ss-label">Avg Attendance</span>
+  </div>
+  <div class="stat-strip-item">
+    <span class="ss-value">{{ stats.avg_cgpa }}</span>
+    <span class="ss-label">Avg CGPA</span>
+  </div>
+  <div class="stat-strip-item">
+    <span class="ss-value">3</span>
+    <span class="ss-label">AI Models</span>
+  </div>
+  <div class="stat-strip-item">
+    <span class="ss-value">97%</span>
+    <span class="ss-label">Prediction Accuracy</span>
+  </div>
+</div>
+
+<!-- MODULES -->
+<div class="section" id="modules">
+  <div class="section-header">
+    <h2 class="section-title">AI Modules</h2>
+    <div class="section-rule"></div>
+    <span class="section-count">3 Models</span>
+  </div>
+  <div class="modules-grid">
+
+    <a href="/attendance" class="module-card mc-cyan">
+      <div class="mc-icon">📅</div>
+      <div class="mc-title">Attendance Predictor</div>
+      <p class="mc-desc">
+        Forecast expected attendance percentage using study habits, mental health score,
+        commute distance, part-time work, and academic engagement signals.
+        Gradient Boosting Regressor — R² ≥ 0.97.
+      </p>
+      <div class="mc-footer">
+        <span class="mc-tag">Regression · GBR</span>
+        <span class="mc-arrow">→</span>
+      </div>
+    </a>
+
+    <a href="/dropout" class="module-card mc-violet">
+      <div class="mc-icon">⚠️</div>
+      <div class="mc-title">Dropout Risk Analyzer</div>
+      <p class="mc-desc">
+        Classify students into Low / Medium / High / Critical dropout risk tiers
+        with targeted intervention strategies. Identifies at-risk students before
+        it's too late. Random Forest — 12 features.
+      </p>
+      <div class="mc-footer">
+        <span class="mc-tag">Classification · RF</span>
+        <span class="mc-arrow">→</span>
+      </div>
+    </a>
+
+    <a href="/placement" class="module-card mc-jade">
+      <div class="mc-icon">🎯</div>
+      <div class="mc-title">Placement Predictor</div>
+      <p class="mc-desc">
+        Predict campus placement likelihood with probability scores and readiness
+        levels. Provides personalized preparation tips based on CGPA, internship,
+        aptitude score, and extracurriculars.
+      </p>
+      <div class="mc-footer">
+        <span class="mc-tag">Classification · RF</span>
+        <span class="mc-arrow">→</span>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<!-- RISK DISTRIBUTION -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">Dropout Risk Distribution</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="risk-grid">
+    {% for risk, count in stats.risk_distribution.items() %}
+    {% set pct = ((count / stats.total_students) * 100) | int %}
+    {% set css_class = risk | lower %}
+    <div class="risk-card risk-card-{{ css_class }}">
+      <div class="rc-num" style="color:
+        {%- if risk == 'Low' -%}var(--jade)
+        {%- elif risk == 'Medium' -%}var(--amber)
+        {%- elif risk == 'High' -%}var(--rose)
+        {%- else -%}var(--violet){%- endif -%}">{{ count }}</div>
+      <div class="rc-label">{{ risk }} Risk</div>
+      <div class="rc-bar">
+        <div class="rc-fill fill-
+        {%- if risk == 'Low' -%}jade
+        {%- elif risk == 'Medium' -%}amber
+        {%- elif risk == 'High' -%}rose
+        {%- else -%}violet{%- endif -%}"
+          style="width:{{ pct }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- DEPT DISTRIBUTION -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">Department Breakdown</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="dept-grid">
+    {% for dept, count in stats.dept_distribution.items() %}
+    <div class="dept-card">
+      <div class="dc-num">{{ count }}</div>
+      <div class="dc-label">{{ dept }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+<footer>
+  <span class="footer-brand">CampusInsight AI</span>
+  <span class="footer-text">Powered by Flask + Scikit-learn · 3 ML Models Active</span>
+</footer>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>
